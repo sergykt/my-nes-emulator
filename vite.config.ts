@@ -48,7 +48,6 @@ export default defineConfig({
     }),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['index.html', 'favicon.ico', 'logo192.png', 'logo512.png'],
       manifest: {
         short_name: 'Nes Emulator',
         name: 'Nes Emulator',
