@@ -1,4 +1,4 @@
-const BATCH_SIZE = 128;
+const BATCH_SIZE = 64;
 
 class Speaker {
   private readonly audioContext: AudioContext;

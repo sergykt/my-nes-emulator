@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import { v4 as uuidv4 } from 'uuid';
 import { RomDecoded, type Rom } from '@/types';
 import {
   arrayBufferToHex,
@@ -35,7 +34,7 @@ const useRomStore = create<RomState & RomActions>()(
       const buffer = await file.arrayBuffer();
       const hex = arrayBufferToHex(buffer);
       const newRom: Rom = {
-        id: uuidv4(),
+        id: crypto.randomUUID(),
         name: file.name.replace(/\.nes$/, ''),
         hash: hex,
       };

@@ -11,7 +11,6 @@ const Button: FC<ButtonProps> = memo((props) => {
     <button
       className={classNames(styles.button, className)}
       type={type === 'submit' ? 'submit' : 'button'}
-      // eslint-disable-next-line react/jsx-props-no-spreading
       {...rest}
     >
       {children}

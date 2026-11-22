@@ -3,6 +3,9 @@ import { type Rom } from '@/types';
 const DB_NAME = 'rom-db';
 const STORE_NAME = 'roms';
 
+const getIndexedDbError = (error: DOMException | null, operation: string) =>
+  error ?? new DOMException(`IndexedDB ${operation} failed`, 'UnknownError');
+
 async function getObjectStore(mode: IDBTransactionMode): Promise<IDBObjectStore> {
   const openRequest = indexedDB.open(DB_NAME, 1);
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -12,7 +15,7 @@ async function getObjectStore(mode: IDBTransactionMode): Promise<IDBObjectStore>
       }
     };
     openRequest.onsuccess = () => resolve(openRequest.result);
-    openRequest.onerror = () => reject(openRequest.error);
+    openRequest.onerror = () => reject(getIndexedDbError(openRequest.error, 'open'));
   });
   const tx = db.transaction(STORE_NAME, mode);
   return tx.objectStore(STORE_NAME);
@@ -29,7 +32,7 @@ export async function getAllRoms(): Promise<Rom[]> {
     };
 
     request.onerror = () => {
-      reject(request.error);
+      reject(getIndexedDbError(request.error, 'read'));
     };
   });
 }
@@ -39,7 +42,7 @@ export async function saveRomToDB(rom: Rom): Promise<void> {
   return new Promise((resolve, reject) => {
     const request = objectStore.put(rom);
     request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
+    request.onerror = () => reject(getIndexedDbError(request.error, 'write'));
   });
 }
 
@@ -50,6 +53,6 @@ export async function deleteRomFromDB(romId: string): Promise<void> {
     const request = objectStore.delete(romId);
 
     request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
+    request.onerror = () => reject(getIndexedDbError(request.error, 'delete'));
   });
 }

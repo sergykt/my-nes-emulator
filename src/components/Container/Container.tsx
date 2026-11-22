@@ -8,7 +8,6 @@ const Container: FC<ContainerProps> = memo((props) => {
   const { children, className, ...rest } = props;
 
   return (
-    // eslint-disable-next-line react/jsx-props-no-spreading
     <div className={classNames(styles.container, className)} {...rest}>
       {children}
     </div>

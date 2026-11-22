@@ -24,7 +24,6 @@ const InputButton: FC<InputButtonProps> = memo((props) => {
         accept={accept}
         onChange={onChange}
         ref={inputRef}
-        // eslint-disable-next-line react/jsx-props-no-spreading
         {...rest}
       />
     </div>

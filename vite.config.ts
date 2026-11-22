@@ -5,7 +5,6 @@ import UnpluginInjectPreload from 'unplugin-inject-preload/vite';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
 import autoprefixer from 'autoprefixer';
 import postcssPresetEnv from 'postcss-preset-env';
-import browserslistToEsbuild from 'browserslist-to-esbuild';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
@@ -148,11 +147,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, '/src'),
+      '@': path.resolve(import.meta.dirname, 'src'),
     },
   },
   build: {
-    target: browserslistToEsbuild(),
     minify: 'terser',
   },
   server: {
