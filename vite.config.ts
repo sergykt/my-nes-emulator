@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import UnpluginInjectPreload from 'unplugin-inject-preload/vite';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
-import autoprefixer from 'autoprefixer';
 import postcssPresetEnv from 'postcss-preset-env';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -12,14 +11,6 @@ export default defineConfig({
     react(),
     UnpluginInjectPreload({
       files: [
-        {
-          outputMatch: /PressStart2P-Regular-[a-zA-Z-0-9]*\.woff$/,
-          attributes: {
-            type: 'font/woff',
-            as: 'font',
-            crossorigin: 'anonymous',
-          },
-        },
         {
           outputMatch: /PressStart2P-Regular-[a-zA-Z-0-9]*\.woff2$/,
           attributes: {
@@ -137,7 +128,7 @@ export default defineConfig({
   ],
   css: {
     postcss: {
-      plugins: [autoprefixer(), postcssPresetEnv()],
+      plugins: [postcssPresetEnv()],
     },
     modules: {
       localsConvention: 'camelCase',
