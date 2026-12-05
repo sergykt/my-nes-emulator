@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 const SCREEN_WIDTH = 256;
 const SCREEN_HEIGHT = 240;
 const FRAMEBUFFER_SIZE = SCREEN_WIDTH * SCREEN_HEIGHT;

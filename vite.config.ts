@@ -3,9 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import UnpluginInjectPreload from 'unplugin-inject-preload/vite';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
-import autoprefixer from 'autoprefixer';
 import postcssPresetEnv from 'postcss-preset-env';
-import browserslistToEsbuild from 'browserslist-to-esbuild';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
@@ -13,14 +11,6 @@ export default defineConfig({
     react(),
     UnpluginInjectPreload({
       files: [
-        {
-          outputMatch: /PressStart2P-Regular-[a-zA-Z-0-9]*\.woff$/,
-          attributes: {
-            type: 'font/woff',
-            as: 'font',
-            crossorigin: 'anonymous',
-          },
-        },
         {
           outputMatch: /PressStart2P-Regular-[a-zA-Z-0-9]*\.woff2$/,
           attributes: {
@@ -49,7 +39,6 @@ export default defineConfig({
     }),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['index.html', 'favicon.ico', 'logo192.png', 'logo512.png'],
       manifest: {
         short_name: 'Nes Emulator',
         name: 'Nes Emulator',
@@ -139,7 +128,7 @@ export default defineConfig({
   ],
   css: {
     postcss: {
-      plugins: [autoprefixer(), postcssPresetEnv()],
+      plugins: [postcssPresetEnv()],
     },
     modules: {
       localsConvention: 'camelCase',
@@ -148,11 +137,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, '/src'),
+      '@': path.resolve(import.meta.dirname, 'src'),
     },
   },
   build: {
-    target: browserslistToEsbuild(),
     minify: 'terser',
   },
   server: {

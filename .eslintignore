@@ -1,7 +1,0 @@
-/node_modules/
-/dist
-/public
-/src/engine/engineNes.js
-/src/engine/nes.d.ts
-.eslintrc.cjs
-vite.config.ts

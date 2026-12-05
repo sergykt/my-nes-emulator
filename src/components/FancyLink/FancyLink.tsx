@@ -8,7 +8,6 @@ const FancyLink: FC<FancyLinkProps> = memo((props) => {
   const { children, className, href, ...rest } = props;
 
   return (
-    // eslint-disable-next-line react/jsx-props-no-spreading
     <a className={classNames(styles.fancyLink, className)} href={href} {...rest}>
       {children}
     </a>
