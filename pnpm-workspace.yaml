@@ -3,3 +3,5 @@ overrides:
   glob@>=9.0.0 <13.0.7: '>=13.0.7'
   minimatch@>=7.0.0 <11.0.1: '>=11.0.1'
   minimatch@>=7.4.0 <=11.0.7: '>=11.0.8'
+patchedDependencies:
+  jsnes@3.1.0: patches/jsnes@3.1.0.patch
