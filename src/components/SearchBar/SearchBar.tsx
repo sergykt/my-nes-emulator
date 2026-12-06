@@ -1,11 +1,13 @@
 import {
   useState,
   memo,
+  useCallback,
   type FC,
   type ChangeEvent,
   type FormEvent,
   type KeyboardEvent,
-  type MouseEvent,
+  useEffect,
+  useRef,
 } from 'react';
 import { FaSearch } from 'react-icons/fa';
 import { IoIosCloseCircle } from 'react-icons/io';
@@ -16,6 +18,9 @@ import styles from './SearchBar.module.scss';
 const SearchBar: FC = memo(() => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(event.target.value);
@@ -34,11 +39,55 @@ const SearchBar: FC = memo(() => {
     document.getElementById('game-name')?.focus();
   };
 
-  const handleClose = (event: MouseEvent<HTMLButtonElement>) => {
-    event.currentTarget.blur();
-    document.getElementById('game-name')?.blur();
+  const handleClose = useCallback(() => {
     setIsOpen(false);
-  };
+    window.requestAnimationFrame(() => openerRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    inputRef.current?.focus();
+
+    const dialog = dialogRef.current;
+    const handleDialogKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        handleClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialog) {
+        return;
+      }
+
+      const focusableElements = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((element) => element.getClientRects().length > 0);
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (!firstElement || !lastElement) {
+        event.preventDefault();
+      } else if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    dialog?.addEventListener('keydown', handleDialogKeyDown);
+
+    return () => {
+      dialog?.removeEventListener('keydown', handleDialogKeyDown);
+    };
+  }, [handleClose, isOpen]);
 
   const filteredGames = games
     .filter(
@@ -60,7 +109,26 @@ const SearchBar: FC = memo(() => {
   const searchResultsCount = getSearchResultsCount();
 
   return (
-    <div className={classNames(styles.body, { [styles.open]: isOpen })}>
+    <div
+      id='game-search-dialog'
+      ref={dialogRef}
+      className={classNames(styles.body, { [styles.open]: isOpen })}
+      role={isOpen ? 'dialog' : undefined}
+      aria-modal={isOpen || undefined}
+      aria-label='Search games'
+    >
+      <button
+        ref={openerRef}
+        className={styles.mobileSearchButton}
+        type='button'
+        aria-label='Open game search'
+        aria-haspopup='dialog'
+        aria-controls='game-search-dialog'
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(true)}
+      >
+        <FaSearch aria-hidden='true' size={18} />
+      </button>
       <form id='searchForm' className={styles.form} onSubmit={handleSubmit}>
         <div className={styles.formControl}>
           <label id='searchLabel' htmlFor='game-name' className={styles.label}>
@@ -69,13 +137,13 @@ const SearchBar: FC = memo(() => {
               <FaSearch aria-hidden='true' size={18} />
             </span>
             <input
+              ref={inputRef}
               id='game-name'
               className={styles.input}
               type='text'
               name='gameName'
               placeholder='Search'
               onChange={handleChange}
-              onFocus={() => setIsOpen(true)}
               onKeyDown={handleKeyDown}
               value={searchQuery}
               autoComplete='off'
