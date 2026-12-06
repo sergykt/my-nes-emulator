@@ -1,4 +1,4 @@
-import { useEffect, useState, memo, type MouseEvent } from 'react';
+import { useEffect, useState, memo } from 'react';
 import classNames from 'clsx';
 import Button from '@/components/Button';
 import styles from './ScrollButton.module.scss';
@@ -24,11 +24,14 @@ const ScrollButton = memo(() => {
     };
   }, []);
 
-  const scrollToTop = (event: MouseEvent<HTMLButtonElement>) => {
-    event.currentTarget.blur();
+  const scrollToTop = () => {
     window.scrollTo({
       top: 0,
       behavior: 'smooth',
+    });
+
+    document.getElementById('main-content')?.focus({
+      preventScroll: true,
     });
   };
 

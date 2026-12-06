@@ -9,7 +9,9 @@ type PageLayoutProps = ComponentProps<'div'>;
 const PageLayout: FC<PageLayoutProps> = memo(({ children }) => (
   <div className={styles.wrapper}>
     <Header />
-    <main className={styles.main}>{children}</main>
+    <main id='main-content' className={styles.main} tabIndex={-1}>
+      {children}
+    </main>
     <Footer />
     <ScrollButton />
   </div>
