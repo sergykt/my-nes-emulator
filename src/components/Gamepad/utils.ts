@@ -4,18 +4,15 @@ import { BUTTONS, Buttons } from '@/types';
 const LEFT_UP_TRIGGER_SIZE = 57;
 const RIGHT_DOWN_TRIGGER_SIZE = 93;
 
-export const getButtons = (e: TouchEvent, dPadRect: DOMRect | null): Buttons[] => {
-  const touch = e.targetTouches[0];
+export const getDpadButtons = (e: PointerEvent, dPadRect: DOMRect | null): Buttons[] => {
   const buttons: Buttons[] = [];
 
   if (!dPadRect) {
     return buttons;
   }
 
-  const dPadX = dPadRect?.left ?? 0;
-  const dPadY = dPadRect?.top ?? 0;
-  const posX = touch.clientX - dPadX;
-  const posY = touch.clientY - dPadY;
+  const posX = e.clientX - dPadRect.left;
+  const posY = e.clientY - dPadRect.top;
 
   if (posY < LEFT_UP_TRIGGER_SIZE) {
     buttons.push(BUTTONS.UP);

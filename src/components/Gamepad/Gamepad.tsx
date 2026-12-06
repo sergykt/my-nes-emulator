@@ -6,6 +6,7 @@ import Dpad from './Dpad';
 import styles from './Gamepad.module.scss';
 
 const Gamepad = memo(() => {
+  const controlsRef = useRef<HTMLDivElement>(null);
   const buttonARef = useRef<HTMLButtonElement>(null);
   const buttonBRef = useRef<HTMLButtonElement>(null);
   const turboButtonARef = useRef<HTMLButtonElement>(null);
@@ -14,7 +15,11 @@ const Gamepad = memo(() => {
   const selectButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const activeButtons = new Set<Buttons>();
+    const controlsElement = controlsRef.current;
+    if (!controlsElement) {
+      return;
+    }
+
     const buttons = [
       { ref: buttonARef, button: BUTTONS.A },
       { ref: buttonBRef, button: BUTTONS.B },
@@ -24,61 +29,131 @@ const Gamepad = memo(() => {
       { ref: selectButtonRef, button: BUTTONS.SELECT },
     ];
 
-    const releaseButton = (button: Buttons) => {
-      if (activeButtons.delete(button)) {
-        onKeyUp(button);
-      }
-    };
-
-    const handleTouchStart = (button: Buttons) => (e: TouchEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!activeButtons.has(button)) {
-        activeButtons.add(button);
-        onKeyDown(button);
-      }
-    };
-
-    const handleTouchEnd = (button: Buttons) => (e: TouchEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      releaseButton(button);
-    };
-
-    const subscriptions: {
-      element: HTMLButtonElement;
-      button: Buttons;
-      onTouchStart: (e: TouchEvent) => void;
-      onTouchEnd: (e: TouchEvent) => void;
-    }[] = [];
-
+    const buttonsByElement = new Map<HTMLButtonElement, Buttons>();
     buttons.forEach(({ ref, button }) => {
-      const element = ref.current;
-      if (element) {
-        const onTouchStart = handleTouchStart(button);
-        const onTouchEnd = handleTouchEnd(button);
-        subscriptions.push({ element, button, onTouchStart, onTouchEnd });
-
-        element.addEventListener('touchstart', onTouchStart, { passive: false });
-        element.addEventListener('touchend', onTouchEnd, { passive: false });
-        element.addEventListener('touchcancel', onTouchEnd, { passive: false });
+      if (ref.current) {
+        buttonsByElement.set(ref.current, button);
       }
     });
 
+    const activePointers = new Map<number, Buttons | null>();
+    const buttonPressCounts = new Map<Buttons, number>();
+
+    const pressButton = (button: Buttons) => {
+      const pressCount = buttonPressCounts.get(button) ?? 0;
+      if (pressCount === 0) {
+        onKeyDown(button);
+      }
+      buttonPressCounts.set(button, pressCount + 1);
+    };
+
+    const releaseButton = (button: Buttons) => {
+      const pressCount = buttonPressCounts.get(button);
+      if (pressCount === undefined) {
+        return;
+      }
+
+      if (pressCount === 1) {
+        buttonPressCounts.delete(button);
+        onKeyUp(button);
+      } else {
+        buttonPressCounts.set(button, pressCount - 1);
+      }
+    };
+
+    const getButtonAtPoint = (x: number, y: number) => {
+      const element = document.elementFromPoint(x, y)?.closest('button');
+      if (!(element instanceof HTMLButtonElement)) {
+        return null;
+      }
+
+      return buttonsByElement.get(element) ?? null;
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (!(target instanceof HTMLButtonElement)) {
+        return;
+      }
+
+      const button = buttonsByElement.get(target);
+      if (!button) {
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+      if (activePointers.has(e.pointerId)) {
+        return;
+      }
+
+      activePointers.set(e.pointerId, button);
+      pressButton(button);
+      target.setPointerCapture(e.pointerId);
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!activePointers.has(e.pointerId)) {
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const currentButton = activePointers.get(e.pointerId) ?? null;
+      const nextButton = getButtonAtPoint(e.clientX, e.clientY);
+      if (currentButton === nextButton) {
+        return;
+      }
+
+      if (currentButton) {
+        releaseButton(currentButton);
+      }
+      if (nextButton) {
+        pressButton(nextButton);
+      }
+      activePointers.set(e.pointerId, nextButton);
+    };
+
+    const handlePointerEnd = (e: PointerEvent) => {
+      if (!activePointers.has(e.pointerId)) {
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const button = activePointers.get(e.pointerId);
+      activePointers.delete(e.pointerId);
+      if (button) {
+        releaseButton(button);
+      }
+    };
+
+    controlsElement.addEventListener('pointerdown', handlePointerDown);
+    controlsElement.addEventListener('pointermove', handlePointerMove);
+    controlsElement.addEventListener('pointerup', handlePointerEnd);
+    controlsElement.addEventListener('pointercancel', handlePointerEnd);
+    controlsElement.addEventListener('lostpointercapture', handlePointerEnd);
+
     return () => {
-      subscriptions.forEach(({ element, onTouchStart, onTouchEnd }) => {
-        element.removeEventListener('touchstart', onTouchStart);
-        element.removeEventListener('touchend', onTouchEnd);
-        element.removeEventListener('touchcancel', onTouchEnd);
+      controlsElement.removeEventListener('pointerdown', handlePointerDown);
+      controlsElement.removeEventListener('pointermove', handlePointerMove);
+      controlsElement.removeEventListener('pointerup', handlePointerEnd);
+      controlsElement.removeEventListener('pointercancel', handlePointerEnd);
+      controlsElement.removeEventListener('lostpointercapture', handlePointerEnd);
+      activePointers.forEach((button) => {
+        if (button) {
+          releaseButton(button);
+        }
       });
-      [...activeButtons].forEach(releaseButton);
     };
   }, []);
 
   return (
     <div className={styles.gamepad}>
       <Dpad />
-      <div className={styles.right}>
+      <div className={styles.right} ref={controlsRef}>
         <div className={styles.buttonGroup}>
           <button
             className={classNames(styles.button, styles.buttonTurbo)}

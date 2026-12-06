@@ -2,6 +2,8 @@ $DPAD_SIZE: 150px;
 
 .dpad {
   pointer-events: auto;
+  touch-action: none;
+  margin-top: 6px;
   margin-left: 15px;
   background-image: url('/src/resources/img/controls/dpad.png');
   background-repeat: no-repeat;
