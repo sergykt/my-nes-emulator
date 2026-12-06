@@ -23,10 +23,10 @@ const LocalRomsList = memo(() => {
             <button
               className={styles.removeButton}
               type='button'
-              aria-label='remove item'
+              aria-label={`remove ${item.name} from local roms`}
               onClick={() => removeRom(item.id)}
             >
-              <IoIosRemoveCircleOutline />
+              <IoIosRemoveCircleOutline aria-hidden='true' />
             </button>
           </li>
         ))}

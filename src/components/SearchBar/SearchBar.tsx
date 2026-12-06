@@ -4,16 +4,18 @@ import {
   type FC,
   type ChangeEvent,
   type FormEvent,
-  type PointerEvent,
   type KeyboardEvent,
+  type MouseEvent,
 } from 'react';
 import { FaSearch } from 'react-icons/fa';
 import { IoIosCloseCircle } from 'react-icons/io';
+import classNames from 'clsx';
 import games from '@/engine/games';
 import styles from './SearchBar.module.scss';
 
 const SearchBar: FC = memo(() => {
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(event.target.value);
@@ -27,15 +29,15 @@ const SearchBar: FC = memo(() => {
     e.preventDefault();
   };
 
-  const handleClear = (e: PointerEvent<HTMLDivElement> | KeyboardEvent) => {
-    e.preventDefault();
+  const handleClear = () => {
     setSearchQuery('');
+    document.getElementById('game-name')?.focus();
   };
 
-  const handleBodyClick = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
-      e.preventDefault();
-    }
+  const handleClose = (event: MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.blur();
+    document.getElementById('game-name')?.blur();
+    setIsOpen(false);
   };
 
   const filteredGames = games
@@ -58,14 +60,14 @@ const SearchBar: FC = memo(() => {
   const searchResultsCount = getSearchResultsCount();
 
   return (
-    <div className={styles.body} onPointerDown={handleBodyClick}>
+    <div className={classNames(styles.body, { [styles.open]: isOpen })}>
       <form id='searchForm' className={styles.form} onSubmit={handleSubmit}>
         <div className={styles.formControl}>
           <label id='searchLabel' htmlFor='game-name' className={styles.label}>
             <span className='sr-only'>Search games</span>
-            <div className={styles.icon}>
-              <FaSearch aria-hidden='true' />
-            </div>
+            <span className={styles.icon}>
+              <FaSearch aria-hidden='true' size={18} />
+            </span>
             <input
               id='game-name'
               className={styles.input}
@@ -73,6 +75,7 @@ const SearchBar: FC = memo(() => {
               name='gameName'
               placeholder='Search'
               onChange={handleChange}
+              onFocus={() => setIsOpen(true)}
               onKeyDown={handleKeyDown}
               value={searchQuery}
               autoComplete='off'
@@ -80,34 +83,26 @@ const SearchBar: FC = memo(() => {
             />
           </label>
           {searchQuery.length > 0 && (
-            <div
-              tabIndex={0}
+            <button
               className={styles.clearButton}
-              role='button'
+              type='button'
               aria-label='Clear search input'
-              onPointerDown={handleClear}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  handleClear(e);
-                }
-              }}
+              onClick={handleClear}
             >
-              <IoIosCloseCircle aria-hidden='true' />
-            </div>
+              <IoIosCloseCircle aria-hidden='true' size={25} />
+            </button>
           )}
         </div>
-        <div className={styles.closeButton}>Close</div>
+        <button className={styles.closeButton} type='button' onClick={handleClose}>
+          Close
+        </button>
       </form>
       {filteredGames.length > 0 && (
         <div className={styles.listBody}>
           <ul className={styles.list}>
             {filteredGames.map(({ id, name, shortName }) => (
               <li key={id}>
-                <a
-                  onPointerDown={(e) => e.preventDefault()}
-                  className={styles.link}
-                  href={`/emulator/${shortName}`}
-                >
+                <a className={styles.link} href={`/emulator/${shortName}`}>
                   {name}
                 </a>
               </li>
