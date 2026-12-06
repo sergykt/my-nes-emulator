@@ -1,5 +1,5 @@
 import type { FC, DragEvent, ChangeEvent } from 'react';
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useEmulatorStore, useRomStore } from '@/store';
 import games from '@/engine/games';
@@ -26,6 +26,7 @@ const EmulatorPage: FC = () => {
     togglePause,
     NES,
   } = useEmulatorStore();
+  const screenWrapperRef = useRef<HTMLDivElement>(null);
 
   const { saveRom, getRomById, initRoms } = useRomStore();
 
@@ -65,9 +66,15 @@ const EmulatorPage: FC = () => {
     await NES?.togglePause();
   }, [NES]);
 
-  const fullScreenHandler = useCallback(() => {
+  const fullScreenHandler = useCallback(async () => {
+    const screenWrapper = screenWrapperRef.current;
+    if (screenWrapper?.requestFullscreen) {
+      await screenWrapper.requestFullscreen().catch(console.error);
+      return;
+    }
+
     setFullScreen(true);
-  }, []);
+  }, [setFullScreen]);
 
   const dropHandler = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -95,7 +102,7 @@ const EmulatorPage: FC = () => {
       >
         <Container className={styles.container}>
           <h1 className={styles.gameName}>{gameName}</h1>
-          <Screen pauseHandler={pauseHandler} />
+          <Screen pauseHandler={pauseHandler} screenWrapperRef={screenWrapperRef} />
           <div className={styles.buttonGroup}>
             <Button onClick={fullScreenHandler}>Full screen</Button>
             {isStarted && (

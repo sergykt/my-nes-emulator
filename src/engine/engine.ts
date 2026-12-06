@@ -28,6 +28,8 @@ class NesGame {
 
   private lastTime = 0;
 
+  private eventUnsubscriber: (() => void) | null = null;
+
   constructor({ canvasEl, buttons }: NesOptions) {
     this.canvasEl = canvasEl;
     this.screen = new Screen(canvasEl);
@@ -82,6 +84,8 @@ class NesGame {
   }
 
   subscribeEvents() {
+    this.eventUnsubscriber?.();
+
     const onKeyDown = (event: KeyboardEvent) => this.gamepad.onKeyDown(event);
     const onKeyUp = (event: KeyboardEvent) => this.gamepad.onKeyUp(event);
     const onCanvasTouchStart = (event: TouchEvent) => {
@@ -103,13 +107,23 @@ class NesGame {
     this.canvasEl.addEventListener('pointerdown', onZapperDown);
     this.canvasEl.addEventListener('pointerup', onZapperUp);
 
-    return () => {
+    const unsubscribe = () => {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('keyup', onKeyUp);
       this.canvasEl.removeEventListener('touchstart', onCanvasTouchStart);
       this.canvasEl.removeEventListener('pointerdown', onZapperDown);
       this.canvasEl.removeEventListener('pointerup', onZapperUp);
+      if (this.eventUnsubscriber === unsubscribe) {
+        this.eventUnsubscriber = null;
+      }
     };
+
+    this.eventUnsubscriber = unsubscribe;
+    return unsubscribe;
+  }
+
+  unsubscribeEvents() {
+    this.eventUnsubscriber?.();
   }
 
   async togglePause() {

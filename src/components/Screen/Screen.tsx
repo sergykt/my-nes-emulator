@@ -1,4 +1,4 @@
-import { useEffect, type FC, useRef, useCallback, memo } from 'react';
+import { useEffect, type FC, type RefObject, useRef, useCallback, memo } from 'react';
 import { isMobile, isIOS, isSafari } from 'react-device-detect';
 import classNames from 'clsx';
 import { useEmulatorStore } from '@/store';
@@ -12,10 +12,10 @@ import MobileControls from '../MobileControls';
 
 interface ScreenProps {
   pauseHandler: () => void;
+  screenWrapperRef: RefObject<HTMLDivElement>;
 }
 
-const Screen: FC<ScreenProps> = memo(({ pauseHandler }) => {
-  const screenWrapperRef = useRef<HTMLDivElement | null>(null);
+const Screen: FC<ScreenProps> = memo(({ pauseHandler, screenWrapperRef }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const {
     NES,
@@ -46,9 +46,15 @@ const Screen: FC<ScreenProps> = memo(({ pauseHandler }) => {
     NES?.toggleVolume();
   }, [NES]);
 
-  const exitFullScreenHandler = useCallback(() => {
+  const exitFullScreenHandler = useCallback(async () => {
+    const screenWrapper = screenWrapperRef.current;
+    if (screenWrapper && document.fullscreenElement === screenWrapper && document.exitFullscreen) {
+      await document.exitFullscreen().catch(console.error);
+      return;
+    }
+
     setFullScreen(false);
-  }, []);
+  }, [screenWrapperRef, setFullScreen]);
 
   useEffect(() => {
     if (canvasRef.current) {
@@ -57,11 +63,15 @@ const Screen: FC<ScreenProps> = memo(({ pauseHandler }) => {
         buttons: BUTTONS,
       });
     }
+
+    return () => {
+      useEmulatorStore.getState().NES?.unsubscribeEvents();
+    };
   }, []);
 
   useEffect(() => {
     const onFullScreenChange = () => {
-      setFullScreen(Boolean(document.fullscreenElement));
+      setFullScreen(document.fullscreenElement === screenWrapperRef.current);
     };
 
     const gestureStart = (e: Event) => {
@@ -91,19 +101,7 @@ const Screen: FC<ScreenProps> = memo(({ pauseHandler }) => {
         document.removeEventListener('gesturechange', gestureChange);
       }
     };
-  }, []);
-
-  useEffect(() => {
-    const toggleFullScreen = async () => {
-      const screenWrapper = screenWrapperRef.current;
-      if (screenWrapper && isFullScreen && screenWrapper.requestFullscreen) {
-        await screenWrapper.requestFullscreen();
-      } else if (document.fullscreenElement && document.exitFullscreen) {
-        await document.exitFullscreen();
-      }
-    };
-    toggleFullScreen().catch(console.error);
-  }, [isFullScreen]);
+  }, [screenWrapperRef, setFullScreen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

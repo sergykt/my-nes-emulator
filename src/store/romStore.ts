@@ -29,7 +29,7 @@ const useRomStore = create<RomState & RomActions>()(
     },
     saveRom: async (file: File) => {
       if (!file.name.endsWith('.nes')) {
-        throw new Error('Нужен .nes-файл');
+        throw new Error('We need a .nes file');
       }
       const buffer = await file.arrayBuffer();
       const hex = arrayBufferToHex(buffer);
