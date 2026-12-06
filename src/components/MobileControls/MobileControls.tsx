@@ -21,7 +21,7 @@ const MobileControls: FC<MobileControlsProps> = memo((props) => {
     <div className={styles.controls}>
       <button
         className={styles.controlsButton}
-        onPointerDown={volumeHandler}
+        onClick={volumeHandler}
         type='button'
         aria-label={isMuted ? 'unmute' : 'mute'}
       >
@@ -30,7 +30,7 @@ const MobileControls: FC<MobileControlsProps> = memo((props) => {
       {isStarted && (
         <button
           className={styles.controlsButton}
-          onPointerDown={pauseHandler}
+          onClick={pauseHandler}
           type='button'
           aria-label={isPaused ? 'resume game' : 'pause game'}
         >
@@ -39,7 +39,7 @@ const MobileControls: FC<MobileControlsProps> = memo((props) => {
       )}
       <button
         className={styles.controlsButton}
-        onPointerDown={exitFullScreenHandler}
+        onClick={exitFullScreenHandler}
         type='button'
         aria-label='leave full screen'
       >
