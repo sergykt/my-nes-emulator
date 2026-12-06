@@ -88,10 +88,6 @@ class NesGame {
 
     const onKeyDown = (event: KeyboardEvent) => this.gamepad.onKeyDown(event);
     const onKeyUp = (event: KeyboardEvent) => this.gamepad.onKeyUp(event);
-    const onCanvasTouchStart = (event: TouchEvent) => {
-      event.preventDefault();
-      event.stopPropagation();
-    };
     const onZapperDown = (event: PointerEvent) => {
       event.preventDefault();
       this.zapper.fireDown(event);
@@ -103,14 +99,12 @@ class NesGame {
 
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
-    this.canvasEl.addEventListener('touchstart', onCanvasTouchStart, { passive: false });
     this.canvasEl.addEventListener('pointerdown', onZapperDown);
     this.canvasEl.addEventListener('pointerup', onZapperUp);
 
     const unsubscribe = () => {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('keyup', onKeyUp);
-      this.canvasEl.removeEventListener('touchstart', onCanvasTouchStart);
       this.canvasEl.removeEventListener('pointerdown', onZapperDown);
       this.canvasEl.removeEventListener('pointerup', onZapperUp);
       if (this.eventUnsubscriber === unsubscribe) {

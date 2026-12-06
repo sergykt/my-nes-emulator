@@ -70,6 +70,24 @@ const Screen: FC<ScreenProps> = memo(({ pauseHandler, screenWrapperRef }) => {
   }, []);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !isStarted) {
+      return;
+    }
+
+    const onTouchStart = (event: TouchEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+
+    return () => {
+      canvas.removeEventListener('touchstart', onTouchStart);
+    };
+  }, [isStarted]);
+
+  useEffect(() => {
     const onFullScreenChange = () => {
       setFullScreen(document.fullscreenElement === screenWrapperRef.current);
     };

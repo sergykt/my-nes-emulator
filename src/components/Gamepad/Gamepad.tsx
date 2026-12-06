@@ -14,6 +14,7 @@ const Gamepad = memo(() => {
   const selectButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    const activeButtons = new Set<Buttons>();
     const buttons = [
       { ref: buttonARef, button: BUTTONS.A },
       { ref: buttonBRef, button: BUTTONS.B },
@@ -23,48 +24,54 @@ const Gamepad = memo(() => {
       { ref: selectButtonRef, button: BUTTONS.SELECT },
     ];
 
+    const releaseButton = (button: Buttons) => {
+      if (activeButtons.delete(button)) {
+        onKeyUp(button);
+      }
+    };
+
     const handleTouchStart = (button: Buttons) => (e: TouchEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      onKeyDown(button);
+      if (!activeButtons.has(button)) {
+        activeButtons.add(button);
+        onKeyDown(button);
+      }
     };
 
     const handleTouchEnd = (button: Buttons) => (e: TouchEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      onKeyUp(button);
+      releaseButton(button);
     };
 
-    const touchStartHandlers = new Map<Buttons, (e: TouchEvent) => void>();
-    const touchEndHandlers = new Map<Buttons, (e: TouchEvent) => void>();
+    const subscriptions: {
+      element: HTMLButtonElement;
+      button: Buttons;
+      onTouchStart: (e: TouchEvent) => void;
+      onTouchEnd: (e: TouchEvent) => void;
+    }[] = [];
 
     buttons.forEach(({ ref, button }) => {
       const element = ref.current;
       if (element) {
-        const handleStart = handleTouchStart(button);
-        const handleEnd = handleTouchEnd(button);
-        touchStartHandlers.set(button, handleStart);
-        touchEndHandlers.set(button, handleEnd);
+        const onTouchStart = handleTouchStart(button);
+        const onTouchEnd = handleTouchEnd(button);
+        subscriptions.push({ element, button, onTouchStart, onTouchEnd });
 
-        element.addEventListener('touchstart', handleStart, { passive: false });
-        element.addEventListener('touchend', handleEnd, { passive: false });
+        element.addEventListener('touchstart', onTouchStart, { passive: false });
+        element.addEventListener('touchend', onTouchEnd, { passive: false });
+        element.addEventListener('touchcancel', onTouchEnd, { passive: false });
       }
     });
 
     return () => {
-      buttons.forEach(({ ref, button }) => {
-        const element = ref.current;
-        if (element) {
-          const touchStartHandler = touchStartHandlers.get(button);
-          const touchEndHandler = touchEndHandlers.get(button);
-          if (touchStartHandler) {
-            element.removeEventListener('touchstart', touchStartHandler);
-          }
-          if (touchEndHandler) {
-            element.removeEventListener('touchend', touchEndHandler);
-          }
-        }
+      subscriptions.forEach(({ element, onTouchStart, onTouchEnd }) => {
+        element.removeEventListener('touchstart', onTouchStart);
+        element.removeEventListener('touchend', onTouchEnd);
+        element.removeEventListener('touchcancel', onTouchEnd);
       });
+      [...activeButtons].forEach(releaseButton);
     };
   }, []);
 
