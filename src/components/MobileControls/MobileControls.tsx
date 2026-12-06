@@ -1,5 +1,5 @@
 import { memo, type FC } from 'react';
-import { SlClose } from 'react-icons/sl';
+import { BiExitFullscreen } from 'react-icons/bi';
 import { BsPlayCircle, BsPauseCircle } from 'react-icons/bs';
 import { RiVolumeMuteFill, RiVolumeUpFill } from 'react-icons/ri';
 import styles from './MobileControls.module.scss';
@@ -43,7 +43,7 @@ const MobileControls: FC<MobileControlsProps> = memo((props) => {
         type='button'
         aria-label='leave full screen'
       >
-        <SlClose aria-hidden='true' />
+        <BiExitFullscreen aria-hidden='true' />
       </button>
     </div>
   );

@@ -12,10 +12,11 @@ import MobileControls from '../MobileControls';
 
 interface ScreenProps {
   pauseHandler: () => void;
+  volumeHandler: () => void;
   screenWrapperRef: RefObject<HTMLDivElement>;
 }
 
-const Screen: FC<ScreenProps> = memo(({ pauseHandler, screenWrapperRef }) => {
+const Screen: FC<ScreenProps> = memo(({ pauseHandler, volumeHandler, screenWrapperRef }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const {
     NES,
@@ -25,7 +26,6 @@ const Screen: FC<ScreenProps> = memo(({ pauseHandler, screenWrapperRef }) => {
     isPaused,
     isFullScreen,
     startGame,
-    toggleVolume,
     setFullScreen,
     initNES,
   } = useEmulatorStore();
@@ -40,11 +40,6 @@ const Screen: FC<ScreenProps> = memo(({ pauseHandler, screenWrapperRef }) => {
     }
     startGame();
   }, [gameRom, NES]);
-
-  const volumeHandler = useCallback(() => {
-    toggleVolume();
-    NES?.toggleVolume();
-  }, [NES]);
 
   const exitFullScreenHandler = useCallback(async () => {
     const screenWrapper = screenWrapperRef.current;

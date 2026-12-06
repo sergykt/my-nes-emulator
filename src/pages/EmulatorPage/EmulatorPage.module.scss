@@ -35,15 +35,14 @@
   gap: 20px;
 }
 
-.buttonGroup {
+.controlPanel {
   display: flex;
+  align-items: center;
   margin-top: 16px;
   margin-bottom: 20px;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.pause {
-  min-width: 124px;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background-color: #16181e;
+  box-shadow: 4px 4px 0 #08090d;
 }

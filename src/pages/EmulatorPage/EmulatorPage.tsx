@@ -1,13 +1,15 @@
 import type { FC, DragEvent, ChangeEvent } from 'react';
 import { useEffect, useCallback, useRef } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { IoMdPause, IoMdPlay } from 'react-icons/io';
+import { RiFullscreenLine, RiRestartFill, RiVolumeMuteFill, RiVolumeUpFill } from 'react-icons/ri';
 import { useEmulatorStore, useRomStore } from '@/store';
 import games from '@/engine/games';
+import Button from '@/components/Button';
 import PageLayout from '@/components/PageLayout';
 import Screen from '@/components/Screen';
 import GamesSwiper from '@/components/GamesSwiper';
 import LocalRomsList from '@/components/LocalRomsList';
-import Button from '@/components/Button';
 import InputButton from '@/components/InputFileButton';
 import Container from '@/components/Container';
 import styles from './EmulatorPage.module.scss';
@@ -19,11 +21,13 @@ const EmulatorPage: FC = () => {
     gameName,
     isStarted,
     isPaused,
+    isMuted,
     setGameName,
     setGameRom,
     setFullScreen,
     fetchRom,
     togglePause,
+    toggleVolume,
     NES,
   } = useEmulatorStore();
   const screenWrapperRef = useRef<HTMLDivElement>(null);
@@ -61,10 +65,19 @@ const EmulatorPage: FC = () => {
     getRom().catch(console.error);
   }, []);
 
+  const resetHandler = useCallback(() => {
+    NES?.reset();
+  }, [NES]);
+
   const pauseHandler = useCallback(async () => {
     togglePause();
     await NES?.togglePause();
   }, [NES]);
+
+  const volumeHandler = useCallback(() => {
+    toggleVolume();
+    NES?.toggleVolume();
+  }, [NES, toggleVolume]);
 
   const fullScreenHandler = useCallback(async () => {
     const screenWrapper = screenWrapperRef.current;
@@ -102,14 +115,47 @@ const EmulatorPage: FC = () => {
       >
         <Container className={styles.container}>
           <h1 className={styles.gameName}>{gameName}</h1>
-          <Screen pauseHandler={pauseHandler} screenWrapperRef={screenWrapperRef} />
-          <div className={styles.buttonGroup}>
-            <Button onClick={fullScreenHandler}>Full screen</Button>
+          <Screen
+            pauseHandler={pauseHandler}
+            volumeHandler={volumeHandler}
+            screenWrapperRef={screenWrapperRef}
+          />
+          <div className={styles.controlPanel} role='group' aria-label='Game controls'>
             {isStarted && (
-              <Button onClick={pauseHandler} className={styles.pause}>
-                {isPaused ? 'Resume' : 'Pause'}
+              <Button
+                size='icon'
+                onClick={pauseHandler}
+                aria-label={isPaused ? 'Resume game' : 'Pause game'}
+                title={isPaused ? 'Resume' : 'Pause'}
+              >
+                {isPaused ? <IoMdPlay aria-hidden='true' /> : <IoMdPause aria-hidden='true' />}
               </Button>
             )}
+            {isStarted && (
+              <Button size='icon' onClick={resetHandler} aria-label='Reset game' title='Reset'>
+                <RiRestartFill aria-hidden='true' />
+              </Button>
+            )}
+            <Button
+              size='icon'
+              onClick={volumeHandler}
+              aria-label={isMuted ? 'Unmute' : 'Mute'}
+              title={isMuted ? 'Unmute' : 'Mute'}
+            >
+              {isMuted ? (
+                <RiVolumeMuteFill aria-hidden='true' />
+              ) : (
+                <RiVolumeUpFill aria-hidden='true' />
+              )}
+            </Button>
+            <Button
+              size='icon'
+              onClick={fullScreenHandler}
+              aria-label='Full screen'
+              title='Full screen'
+            >
+              <RiFullscreenLine aria-hidden='true' />
+            </Button>
           </div>
           <div className={styles.description}>
             <p>

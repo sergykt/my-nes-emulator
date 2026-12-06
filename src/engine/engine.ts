@@ -133,6 +133,10 @@ class NesGame {
   toggleVolume() {
     this.speaker.toggleVolume();
   }
+
+  reset() {
+    this.nes.reset();
+  }
 }
 
 export default NesGame;

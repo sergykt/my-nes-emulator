@@ -1,10 +1,10 @@
-import { useEffect, useState, memo, useRef } from 'react';
+import { useEffect, useState, memo, type MouseEvent } from 'react';
 import classNames from 'clsx';
+import Button from '@/components/Button';
 import styles from './ScrollButton.module.scss';
 
 const ScrollButton = memo(() => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
-  const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,8 +24,8 @@ const ScrollButton = memo(() => {
     };
   }, []);
 
-  const scrollToTop = () => {
-    ref.current?.blur();
+  const scrollToTop = (event: MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.blur();
     window.scrollTo({
       top: 0,
       behavior: 'smooth',
@@ -35,17 +35,18 @@ const ScrollButton = memo(() => {
   const className = classNames(styles.scrollButton, { [styles.visible]: isVisible });
 
   return (
-    <button
+    <Button
+      size='icon'
       className={className}
-      type='button'
       aria-label='scroll to top'
       aria-hidden={!isVisible}
       disabled={!isVisible}
       onClick={scrollToTop}
-      ref={ref}
     >
-      <span>{'<'}</span>
-    </button>
+      <span className={styles.arrow} aria-hidden='true'>
+        {'>'}
+      </span>
+    </Button>
   );
 });
 
