@@ -1,3 +1,5 @@
+$DPAD_SIZE: 150px;
+
 .dpad {
   pointer-events: auto;
   margin-left: 15px;
@@ -5,8 +7,8 @@
   background-repeat: no-repeat;
   background-size: 120px 120px;
   background-position: center;
-  width: 150px;
-  height: 150px;
+  width: $DPAD_SIZE;
+  height: $DPAD_SIZE;
   opacity: 0.8;
 
   @supports (background-image: url('/src/resources/img/controls/dpad.webp')) {

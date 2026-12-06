@@ -9,15 +9,21 @@ const Dpad = memo(() => {
   const activeButtonsRef = useRef<Buttons[]>([]);
 
   useEffect(() => {
+    const dpadElement = dpadRef.current;
+    if (!dpadElement) {
+      return;
+    }
+
+    const releaseActiveButtons = () => {
+      activeButtonsRef.current.forEach(onKeyUp);
+      activeButtonsRef.current = [];
+    };
+
     const joystickStart = (e: TouchEvent) => {
       e.preventDefault();
       e.stopPropagation();
 
-      if (!dpadRef.current) {
-        return;
-      }
-
-      dpadRectRef.current = dpadRef.current.getBoundingClientRect();
+      dpadRectRef.current = dpadElement.getBoundingClientRect();
 
       const buttons = getButtons(e, dpadRectRef.current);
       buttons.forEach(onKeyDown);
@@ -28,8 +34,8 @@ const Dpad = memo(() => {
       e.preventDefault();
       e.stopPropagation();
 
-      activeButtonsRef.current.forEach(onKeyUp);
-      activeButtonsRef.current = [];
+      releaseActiveButtons();
+      dpadRectRef.current = null;
     };
 
     const joystickMove = (e: TouchEvent) => {
@@ -45,14 +51,18 @@ const Dpad = memo(() => {
       activeButtonsRef.current = buttons;
     };
 
-    dpadRef.current?.addEventListener('touchstart', joystickStart, { passive: false });
-    dpadRef.current?.addEventListener('touchend', joystickEnd, { passive: false });
-    dpadRef.current?.addEventListener('touchmove', joystickMove, { passive: false });
+    dpadElement.addEventListener('touchstart', joystickStart, { passive: false });
+    dpadElement.addEventListener('touchend', joystickEnd, { passive: false });
+    dpadElement.addEventListener('touchcancel', joystickEnd, { passive: false });
+    dpadElement.addEventListener('touchmove', joystickMove, { passive: false });
 
     return () => {
-      dpadRef.current?.removeEventListener('touchstart', joystickStart);
-      dpadRef.current?.removeEventListener('touchend', joystickEnd);
-      dpadRef.current?.removeEventListener('touchmove', joystickMove);
+      dpadElement.removeEventListener('touchstart', joystickStart);
+      dpadElement.removeEventListener('touchend', joystickEnd);
+      dpadElement.removeEventListener('touchcancel', joystickEnd);
+      dpadElement.removeEventListener('touchmove', joystickMove);
+      releaseActiveButtons();
+      dpadRectRef.current = null;
     };
   }, []);
 

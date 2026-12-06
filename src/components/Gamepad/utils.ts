@@ -1,8 +1,8 @@
 import { BUTTONS, Buttons } from '@/types';
 
 // These values were chosen based on the D-pad design and may need adjustments for different sizes or layouts
-const leftUpTriggerSize = 57;
-const rightDownTriggerSize = 93;
+const LEFT_UP_TRIGGER_SIZE = 57;
+const RIGHT_DOWN_TRIGGER_SIZE = 93;
 
 export const getButtons = (e: TouchEvent, dPadRect: DOMRect | null): Buttons[] => {
   const touch = e.targetTouches[0];
@@ -17,16 +17,16 @@ export const getButtons = (e: TouchEvent, dPadRect: DOMRect | null): Buttons[] =
   const posX = touch.clientX - dPadX;
   const posY = touch.clientY - dPadY;
 
-  if (posY < leftUpTriggerSize) {
+  if (posY < LEFT_UP_TRIGGER_SIZE) {
     buttons.push(BUTTONS.UP);
   }
-  if (posX > rightDownTriggerSize) {
+  if (posX > RIGHT_DOWN_TRIGGER_SIZE) {
     buttons.push(BUTTONS.RIGHT);
   }
-  if (posY > rightDownTriggerSize) {
+  if (posY > RIGHT_DOWN_TRIGGER_SIZE) {
     buttons.push(BUTTONS.DOWN);
   }
-  if (posX < leftUpTriggerSize) {
+  if (posX < LEFT_UP_TRIGGER_SIZE) {
     buttons.push(BUTTONS.LEFT);
   }
 
