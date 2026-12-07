@@ -12,155 +12,206 @@ import MobileControls from '../MobileControls';
 
 interface ScreenProps {
   pauseHandler: () => void;
+  resetHandler: () => void;
   volumeHandler: () => void;
+  saveStateHandler: () => Promise<void>;
+  loadStateHandler: () => Promise<void>;
+  isLoadStateEnabled: boolean;
   screenWrapperRef: RefObject<HTMLDivElement>;
 }
 
-const Screen: FC<ScreenProps> = memo(({ pauseHandler, volumeHandler, screenWrapperRef }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const {
-    NES,
-    gameRom,
-    isStarted,
-    isMuted,
-    isPaused,
-    isFullScreen,
-    startGame,
-    setFullScreen,
-    initNES,
-  } = useEmulatorStore();
+const Screen: FC<ScreenProps> = memo(
+  ({
+    pauseHandler,
+    resetHandler,
+    volumeHandler,
+    saveStateHandler,
+    loadStateHandler,
+    isLoadStateEnabled,
+    screenWrapperRef,
+  }) => {
+    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const {
+      NES,
+      gameRom,
+      isStarted,
+      isMuted,
+      isPaused,
+      isFullScreen,
+      startGame,
+      setFullScreen,
+      initNES,
+    } = useEmulatorStore();
 
-  const { cursorHidden, onMouseMove } = useCursor();
+    const { cursorHidden, onMouseMove } = useCursor();
 
-  const startHandler = useCallback(async () => {
-    if (NES && gameRom) {
-      NES.loadRom(gameRom);
-      NES.subscribeEvents();
-      await NES.startGame();
-    }
-    startGame();
-  }, [gameRom, NES]);
+    const startHandler = useCallback(async () => {
+      if (NES && gameRom) {
+        NES.loadRom(gameRom);
+        NES.subscribeEvents();
+        await NES.startGame();
+      }
+      startGame();
+    }, [gameRom, NES]);
 
-  const exitFullScreenHandler = useCallback(async () => {
-    const screenWrapper = screenWrapperRef.current;
-    if (screenWrapper && document.fullscreenElement === screenWrapper && document.exitFullscreen) {
-      await document.exitFullscreen().catch(console.error);
-      return;
-    }
+    const exitFullScreenHandler = useCallback(async () => {
+      const screenWrapper = screenWrapperRef.current;
+      if (
+        screenWrapper &&
+        document.fullscreenElement === screenWrapper &&
+        document.exitFullscreen
+      ) {
+        await document.exitFullscreen().catch(console.error);
+        return;
+      }
 
-    setFullScreen(false);
-  }, [screenWrapperRef, setFullScreen]);
+      setFullScreen(false);
+    }, [screenWrapperRef, setFullScreen]);
 
-  useEffect(() => {
-    if (canvasRef.current) {
-      initNES({
-        canvasEl: canvasRef.current,
-        buttons: BUTTONS,
-      });
-    }
+    useEffect(() => {
+      if (canvasRef.current) {
+        initNES({
+          canvasEl: canvasRef.current,
+          buttons: BUTTONS,
+        });
+      }
 
-    return () => {
-      useEmulatorStore.getState().NES?.unsubscribeEvents();
-    };
-  }, []);
+      return () => {
+        useEmulatorStore.getState().NES?.unsubscribeEvents();
+      };
+    }, []);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !isStarted) {
-      return;
-    }
+    useEffect(() => {
+      const canvas = canvasRef.current;
+      if (!canvas || !isStarted) {
+        return;
+      }
 
-    const onTouchStart = (event: TouchEvent) => {
-      event.preventDefault();
-      event.stopPropagation();
-    };
+      const onTouchStart = (event: TouchEvent) => {
+        event.preventDefault();
+        event.stopPropagation();
+      };
 
-    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+      canvas.addEventListener('touchstart', onTouchStart, { passive: false });
 
-    return () => {
-      canvas.removeEventListener('touchstart', onTouchStart);
-    };
-  }, [isStarted]);
+      return () => {
+        canvas.removeEventListener('touchstart', onTouchStart);
+      };
+    }, [isStarted]);
 
-  useEffect(() => {
-    const onFullScreenChange = () => {
-      setFullScreen(document.fullscreenElement === screenWrapperRef.current);
-    };
+    useEffect(() => {
+      const onFullScreenChange = () => {
+        setFullScreen(document.fullscreenElement === screenWrapperRef.current);
+      };
 
-    const gestureStart = (e: Event) => {
-      e.preventDefault();
-    };
+      const gestureStart = (e: Event) => {
+        e.preventDefault();
+      };
 
-    const gestureEnd = (e: Event) => {
-      e.preventDefault();
-    };
+      const gestureEnd = (e: Event) => {
+        e.preventDefault();
+      };
 
-    const gestureChange = (e: Event) => {
-      e.preventDefault();
-    };
+      const gestureChange = (e: Event) => {
+        e.preventDefault();
+      };
 
-    document.addEventListener('fullscreenchange', onFullScreenChange);
-    if (isIOS || isSafari) {
-      document.addEventListener('gesturestart', gestureStart, { passive: false });
-      document.addEventListener('gestureend', gestureEnd, { passive: false });
-      document.addEventListener('gesturechange', gestureChange, { passive: false });
-    }
-
-    return () => {
-      document.removeEventListener('fullscreenchange', onFullScreenChange);
+      document.addEventListener('fullscreenchange', onFullScreenChange);
       if (isIOS || isSafari) {
-        document.removeEventListener('gesturestart', gestureStart);
-        document.removeEventListener('gestureend', gestureEnd);
-        document.removeEventListener('gesturechange', gestureChange);
+        document.addEventListener('gesturestart', gestureStart, { passive: false });
+        document.addEventListener('gestureend', gestureEnd, { passive: false });
+        document.addEventListener('gesturechange', gestureChange, { passive: false });
       }
-    };
-  }, [screenWrapperRef, setFullScreen]);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'KeyP') {
-        pauseHandler();
-      } else if (e.code === 'KeyM') {
-        volumeHandler();
-      }
-    };
+      return () => {
+        document.removeEventListener('fullscreenchange', onFullScreenChange);
+        if (isIOS || isSafari) {
+          document.removeEventListener('gesturestart', gestureStart);
+          document.removeEventListener('gestureend', gestureEnd);
+          document.removeEventListener('gesturechange', gestureChange);
+        }
+      };
+    }, [screenWrapperRef, setFullScreen]);
 
-    if (isStarted) {
+    useEffect(() => {
+      const onKeyDown = (e: KeyboardEvent) => {
+        const target = e.target;
+        if (
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          (target instanceof HTMLElement && target.isContentEditable)
+        ) {
+          return;
+        }
+
+        if (e.altKey && e.shiftKey && e.code === 'KeyS') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isStarted && !e.repeat) {
+            saveStateHandler().catch(console.error);
+          }
+        } else if (e.altKey && e.shiftKey && e.code === 'KeyL') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isLoadStateEnabled && !e.repeat) {
+            loadStateHandler().catch(console.error);
+          }
+        } else if (e.altKey && e.shiftKey && e.code === 'KeyR') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isStarted && !e.repeat) {
+            resetHandler();
+          }
+        } else if (isStarted && e.code === 'KeyP') {
+          pauseHandler();
+        } else if (isStarted && e.code === 'KeyM') {
+          volumeHandler();
+        }
+      };
+
       document.body.addEventListener('keydown', onKeyDown);
-    }
 
-    return () => {
-      document.body.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isStarted, pauseHandler]);
+      return () => {
+        document.body.removeEventListener('keydown', onKeyDown);
+      };
+    }, [
+      isStarted,
+      isLoadStateEnabled,
+      loadStateHandler,
+      pauseHandler,
+      resetHandler,
+      saveStateHandler,
+      volumeHandler,
+    ]);
 
-  const screenClassName = classNames(styles.screen, {
-    [styles.fullscreen]: isFullScreen,
-    [styles.cursorNone]: isFullScreen && cursorHidden && isStarted,
-  });
+    const screenClassName = classNames(styles.screen, {
+      [styles.fullscreen]: isFullScreen,
+      [styles.cursorNone]: isFullScreen && cursorHidden && isStarted,
+    });
 
-  return (
-    <div className={screenClassName} ref={screenWrapperRef} onMouseMove={onMouseMove}>
-      <canvas className={styles.canvas} id='game' width={256} height={240} ref={canvasRef} />
-      <Alert />
-      {!isStarted && gameRom && (
-        <Button className={styles.startButton} onClick={startHandler}>
-          Start
-        </Button>
-      )}
-      {isMobile && isStarted && isFullScreen && <Gamepad />}
-      {isMobile && isFullScreen && (
-        <MobileControls
-          isStarted={isStarted}
-          isPaused={isPaused}
-          isMuted={isMuted}
-          volumeHandler={volumeHandler}
-          pauseHandler={pauseHandler}
-          exitFullScreenHandler={exitFullScreenHandler}
-        />
-      )}
-    </div>
-  );
-});
+    return (
+      <div className={screenClassName} ref={screenWrapperRef} onMouseMove={onMouseMove}>
+        <canvas className={styles.canvas} id='game' width={256} height={240} ref={canvasRef} />
+        <Alert />
+        {!isStarted && gameRom && (
+          <Button className={styles.startButton} onClick={startHandler}>
+            Start
+          </Button>
+        )}
+        {isMobile && isStarted && isFullScreen && <Gamepad />}
+        {isMobile && isFullScreen && (
+          <MobileControls
+            isStarted={isStarted}
+            isPaused={isPaused}
+            isMuted={isMuted}
+            volumeHandler={volumeHandler}
+            pauseHandler={pauseHandler}
+            exitFullScreenHandler={exitFullScreenHandler}
+          />
+        )}
+      </div>
+    );
+  }
+);
 
 export default Screen;

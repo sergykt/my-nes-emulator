@@ -44,6 +44,7 @@ const EmulatorPage: FC = () => {
     hasSaveState: hasSaveStateForActiveGame,
   } = useSaveStateStore();
   const hasSaveState = activeGameId === saveStateId && hasSaveStateForActiveGame;
+  const isLoadStateEnabled = Boolean(hasSaveState && NES && saveStateId && gameRom);
 
   useEffect(() => {
     checkSaveState(saveStateId).catch(console.error);
@@ -167,14 +168,18 @@ const EmulatorPage: FC = () => {
           <h1 className={styles.gameName}>{gameName}</h1>
           <Screen
             pauseHandler={pauseHandler}
+            resetHandler={resetHandler}
             volumeHandler={volumeHandler}
+            saveStateHandler={saveStateHandler}
+            loadStateHandler={loadStateHandler}
+            isLoadStateEnabled={isLoadStateEnabled}
             screenWrapperRef={screenWrapperRef}
           />
           <ControlPanel
             isStarted={isStarted}
             isPaused={isPaused}
             isMuted={isMuted}
-            isLoadDisabled={!hasSaveState || !NES || !saveStateId || !gameRom}
+            isLoadStateEnabled={isLoadStateEnabled}
             onSaveState={saveStateHandler}
             onLoadState={loadStateHandler}
             onPause={pauseHandler}
@@ -185,7 +190,8 @@ const EmulatorPage: FC = () => {
           <div className={styles.description}>
             <p>
               D-Pad: Arrows, Start: Enter, Select: Right Shift, Button A: S, Button B: A, Turbo A:
-              X, Turbo B: Z. Pause Game: P, Mute: M.
+              X, Turbo B: Z. Pause: P, Mute: M, Reset: Alt/Option+Shift+R, Save: Alt/Option+Shift+S,
+              Load: Alt/Option+Shift+L.
             </p>
             <p>Also you can upload a ROM file to play it.</p>
           </div>

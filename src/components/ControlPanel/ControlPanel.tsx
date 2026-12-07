@@ -9,7 +9,7 @@ interface ControlPanelProps {
   isStarted: boolean;
   isPaused: boolean;
   isMuted: boolean;
-  isLoadDisabled: boolean;
+  isLoadStateEnabled: boolean;
   onSaveState: () => Promise<void>;
   onLoadState: () => Promise<void>;
   onPause: () => void;
@@ -23,7 +23,7 @@ const ControlPanel: FC<ControlPanelProps> = memo((props) => {
     isStarted,
     isPaused,
     isMuted,
-    isLoadDisabled,
+    isLoadStateEnabled,
     onSaveState,
     onLoadState,
     onPause,
@@ -45,7 +45,12 @@ const ControlPanel: FC<ControlPanelProps> = memo((props) => {
         </Button>
       )}
       {isStarted && (
-        <Button size='icon' onClick={onReset} aria-label='Reset game' title='Reset'>
+        <Button
+          size='icon'
+          onClick={onReset}
+          aria-label='Reset game'
+          title='Reset (Alt/Option+Shift+R)'
+        >
           <RiRestartFill aria-hidden='true' />
         </Button>
       )}
@@ -54,7 +59,7 @@ const ControlPanel: FC<ControlPanelProps> = memo((props) => {
           size='icon'
           onClick={() => onSaveState().catch(console.error)}
           aria-label='Save game state'
-          title='Save'
+          title='Save (Alt/Option+Shift+S)'
         >
           <IoMdSave aria-hidden='true' />
         </Button>
@@ -62,9 +67,9 @@ const ControlPanel: FC<ControlPanelProps> = memo((props) => {
       <Button
         size='icon'
         onClick={() => onLoadState().catch(console.error)}
-        disabled={isLoadDisabled}
+        disabled={!isLoadStateEnabled}
         aria-label='Load game state'
-        title='Load'
+        title='Load (Alt/Option+Shift+L)'
       >
         <MdUnarchive aria-hidden='true' />
       </Button>
