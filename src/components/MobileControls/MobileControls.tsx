@@ -1,6 +1,6 @@
 import { memo, type FC } from 'react';
 import { BiExitFullscreen } from 'react-icons/bi';
-import { BsPlayCircle, BsPauseCircle } from 'react-icons/bs';
+import { IoMdPause, IoMdPlay } from 'react-icons/io';
 import { RiVolumeMuteFill, RiVolumeUpFill } from 'react-icons/ri';
 import styles from './MobileControls.module.scss';
 
@@ -34,7 +34,7 @@ const MobileControls: FC<MobileControlsProps> = memo((props) => {
           type='button'
           aria-label={isPaused ? 'resume game' : 'pause game'}
         >
-          {isPaused ? <BsPlayCircle aria-hidden='true' /> : <BsPauseCircle aria-hidden='true' />}
+          {isPaused ? <IoMdPlay aria-hidden='true' /> : <IoMdPause aria-hidden='true' />}
         </button>
       )}
       <button

@@ -1,3 +1,4 @@
+import type { EmulatorData } from 'jsnes';
 import { GamepadButtons } from '@/engine';
 
 export interface Game {
@@ -17,6 +18,11 @@ export interface Rom {
 export interface RomDecoded {
   name: string;
   romData: string;
+}
+
+export interface SaveStateRecord {
+  id: string;
+  state: EmulatorData;
 }
 
 export const BUTTONS: GamepadButtons = {

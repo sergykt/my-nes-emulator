@@ -1,4 +1,4 @@
-import { ButtonKey, NES } from 'jsnes';
+import { type ButtonKey, type EmulatorData, NES } from 'jsnes';
 import Gamepad from './gamepad';
 import Screen from './screen';
 import Speaker from './speaker';
@@ -136,6 +136,14 @@ class NesGame {
 
   reset() {
     this.nes.reset();
+  }
+
+  getSaveState() {
+    return this.nes.toJSON();
+  }
+
+  loadSaveState(state: EmulatorData) {
+    this.nes.fromJSON(state);
   }
 }
 

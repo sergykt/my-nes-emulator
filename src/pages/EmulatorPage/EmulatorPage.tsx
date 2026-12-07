@@ -1,17 +1,15 @@
 import type { FC, DragEvent, ChangeEvent } from 'react';
 import { useEffect, useCallback, useRef } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { IoMdPause, IoMdPlay } from 'react-icons/io';
-import { RiFullscreenLine, RiRestartFill, RiVolumeMuteFill, RiVolumeUpFill } from 'react-icons/ri';
-import { useEmulatorStore, useRomStore } from '@/store';
+import { useEmulatorStore, useRomStore, useSaveStateStore } from '@/store';
 import games from '@/engine/games';
-import Button from '@/components/Button';
 import PageLayout from '@/components/PageLayout';
 import Screen from '@/components/Screen';
 import GamesSwiper from '@/components/GamesSwiper';
 import LocalRomsList from '@/components/LocalRomsList';
 import InputButton from '@/components/InputFileButton';
 import Container from '@/components/Container';
+import ControlPanel from '@/components/ControlPanel';
 import styles from './EmulatorPage.module.scss';
 
 const EmulatorPage: FC = () => {
@@ -22,9 +20,11 @@ const EmulatorPage: FC = () => {
     isStarted,
     isPaused,
     isMuted,
+    gameRom,
     setGameName,
     setGameRom,
     setFullScreen,
+    startGame,
     fetchRom,
     togglePause,
     toggleVolume,
@@ -33,6 +33,21 @@ const EmulatorPage: FC = () => {
   const screenWrapperRef = useRef<HTMLDivElement>(null);
 
   const { saveRom, getRomById, initRoms } = useRomStore();
+
+  const gameId = params.id === 'local' ? searchParams.get('id') : params.id;
+  const saveStateId = gameId ? `${params.id === 'local' ? 'local' : 'game'}:${gameId}` : null;
+  const {
+    checkSaveState,
+    saveState,
+    loadSaveState,
+    activeGameId,
+    hasSaveState: hasSaveStateForActiveGame,
+  } = useSaveStateStore();
+  const hasSaveState = activeGameId === saveStateId && hasSaveStateForActiveGame;
+
+  useEffect(() => {
+    checkSaveState(saveStateId).catch(console.error);
+  }, [checkSaveState, saveStateId]);
 
   useEffect(() => {
     const getRom = async () => {
@@ -68,6 +83,41 @@ const EmulatorPage: FC = () => {
   const resetHandler = useCallback(() => {
     NES?.reset();
   }, [NES]);
+
+  const saveStateHandler = useCallback(async () => {
+    if (!NES || !saveStateId) {
+      throw new Error('Unable to save state without an active game');
+    }
+
+    await saveState(saveStateId, NES.getSaveState());
+  }, [NES, saveState, saveStateId]);
+
+  const loadStateHandler = useCallback(async () => {
+    if (!NES || !saveStateId) {
+      throw new Error('Unable to load state without an active game');
+    }
+
+    const state = await loadSaveState(saveStateId);
+    if (!state) {
+      throw new Error(`No saved state found for ${gameName}`);
+    }
+
+    if (!isStarted) {
+      if (!gameRom) {
+        throw new Error('Unable to load state before the game ROM is ready');
+      }
+
+      NES.loadRom(gameRom);
+      NES.subscribeEvents();
+    }
+
+    NES.loadSaveState(state);
+
+    if (!isStarted) {
+      await NES.startGame();
+      startGame();
+    }
+  }, [NES, gameName, gameRom, isStarted, loadSaveState, saveStateId, startGame]);
 
   const pauseHandler = useCallback(async () => {
     togglePause();
@@ -120,43 +170,18 @@ const EmulatorPage: FC = () => {
             volumeHandler={volumeHandler}
             screenWrapperRef={screenWrapperRef}
           />
-          <div className={styles.controlPanel} role='group' aria-label='Game controls'>
-            {isStarted && (
-              <Button
-                size='icon'
-                onClick={pauseHandler}
-                aria-label={isPaused ? 'Resume game' : 'Pause game'}
-                title={isPaused ? 'Resume' : 'Pause'}
-              >
-                {isPaused ? <IoMdPlay aria-hidden='true' /> : <IoMdPause aria-hidden='true' />}
-              </Button>
-            )}
-            {isStarted && (
-              <Button size='icon' onClick={resetHandler} aria-label='Reset game' title='Reset'>
-                <RiRestartFill aria-hidden='true' />
-              </Button>
-            )}
-            <Button
-              size='icon'
-              onClick={volumeHandler}
-              aria-label={isMuted ? 'Unmute' : 'Mute'}
-              title={isMuted ? 'Unmute' : 'Mute'}
-            >
-              {isMuted ? (
-                <RiVolumeMuteFill aria-hidden='true' />
-              ) : (
-                <RiVolumeUpFill aria-hidden='true' />
-              )}
-            </Button>
-            <Button
-              size='icon'
-              onClick={fullScreenHandler}
-              aria-label='Full screen'
-              title='Full screen'
-            >
-              <RiFullscreenLine aria-hidden='true' />
-            </Button>
-          </div>
+          <ControlPanel
+            isStarted={isStarted}
+            isPaused={isPaused}
+            isMuted={isMuted}
+            isLoadDisabled={!hasSaveState || !NES || !saveStateId || !gameRom}
+            onSaveState={saveStateHandler}
+            onLoadState={loadStateHandler}
+            onPause={pauseHandler}
+            onReset={resetHandler}
+            onVolume={volumeHandler}
+            onFullScreen={fullScreenHandler}
+          />
           <div className={styles.description}>
             <p>
               D-Pad: Arrows, Start: Enter, Select: Right Shift, Button A: S, Button B: A, Turbo A:
