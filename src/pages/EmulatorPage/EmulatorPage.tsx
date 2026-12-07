@@ -10,6 +10,7 @@ import LocalRomsList from '@/components/LocalRomsList';
 import InputButton from '@/components/InputFileButton';
 import Container from '@/components/Container';
 import ControlPanel from '@/components/ControlPanel';
+import KeyboardInstructions from '@/components/KeyboardInstructions';
 import styles from './EmulatorPage.module.scss';
 
 const EmulatorPage: FC = () => {
@@ -187,21 +188,17 @@ const EmulatorPage: FC = () => {
             onVolume={volumeHandler}
             onFullScreen={fullScreenHandler}
           />
-          <div className={styles.description}>
-            <p>
-              D-Pad: Arrows, Start: Enter, Select: Right Shift, Button A: S, Button B: A, Turbo A:
-              X, Turbo B: Z. Pause: P, Mute: M, Reset: Alt/Option+Shift+R, Save: Alt/Option+Shift+S,
-              Load: Alt/Option+Shift+L.
-            </p>
-            <p>Also you can upload a ROM file to play it.</p>
+          <KeyboardInstructions />
+          <div className={styles.uploadRom}>
+            <p>Have a ROM file? Upload it to play.</p>
+            <InputButton
+              accept='.nes'
+              name='rom'
+              id='rom'
+              title='Upload ROM'
+              onChange={uploadRomHandler}
+            />
           </div>
-          <InputButton
-            accept='.nes'
-            name='rom'
-            id='rom'
-            title='Upload ROM'
-            onChange={uploadRomHandler}
-          />
           <LocalRomsList />
           <GamesSwiper />
         </Container>

@@ -49,7 +49,7 @@ const ControlPanel: FC<ControlPanelProps> = memo((props) => {
           size='icon'
           onClick={onReset}
           aria-label='Reset game'
-          title='Reset (Alt/Option+Shift+R)'
+          title='Reset (Alt/Option + Shift + R)'
         >
           <RiRestartFill aria-hidden='true' />
         </Button>
@@ -59,7 +59,7 @@ const ControlPanel: FC<ControlPanelProps> = memo((props) => {
           size='icon'
           onClick={() => onSaveState().catch(console.error)}
           aria-label='Save game state'
-          title='Save (Alt/Option+Shift+S)'
+          title='Save (Alt/Option + Shift + S)'
         >
           <IoMdSave aria-hidden='true' />
         </Button>
@@ -69,7 +69,7 @@ const ControlPanel: FC<ControlPanelProps> = memo((props) => {
         onClick={() => onLoadState().catch(console.error)}
         disabled={!isLoadStateEnabled}
         aria-label='Load game state'
-        title='Load (Alt/Option+Shift+L)'
+        title='Load (Alt/Option + Shift + L)'
       >
         <MdUnarchive aria-hidden='true' />
       </Button>

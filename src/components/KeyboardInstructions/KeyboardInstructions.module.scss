@@ -1,0 +1,57 @@
+.instructions {
+  width: min(100%, 512px);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.keyList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: #20232b;
+  }
+
+  kbd {
+    padding: 1px 5px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background-color: #111318;
+    color: #fff;
+    font: inherit;
+    white-space: nowrap;
+  }
+}
+
+.disclosure {
+  margin-top: 16px;
+
+  summary {
+    width: fit-content;
+    color: #79c7ff;
+    cursor: pointer;
+
+    &:hover {
+      color: #b4e2ff;
+    }
+  }
+
+  .keyList {
+    margin-top: 8px;
+  }
+}
+
+.keyCombination {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
