@@ -62,14 +62,13 @@ export const useThrottle = <T>(callback: (...args: T[]) => void, delay: number) 
 
 export const useCursor = (hideTimeout = 4000, throttleInterval = 100) => {
   const [cursorHidden, setCursorHidden] = useState(true);
-  const cursorHiddenLatest = useLatest(cursorHidden);
 
   const handleHideCursor = useDebounce(() => {
     setCursorHidden(true);
   }, hideTimeout);
 
   const onMouseMove = useThrottle(() => {
-    if (cursorHiddenLatest.current) {
+    if (cursorHidden) {
       setCursorHidden(false);
     }
     handleHideCursor();

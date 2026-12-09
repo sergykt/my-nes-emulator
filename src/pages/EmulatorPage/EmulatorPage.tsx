@@ -190,7 +190,7 @@ const EmulatorPage: FC = () => {
           />
           <KeyboardInstructions />
           <div className={styles.uploadRom}>
-            <p>Have a ROM file? Upload it to play.</p>
+            <p>Have a game ROM? Upload it here</p>
             <InputButton
               accept='.nes'
               name='rom'

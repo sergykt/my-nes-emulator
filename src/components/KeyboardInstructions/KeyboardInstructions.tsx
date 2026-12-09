@@ -59,7 +59,7 @@ const KeyboardInstructions = memo(() => (
         <li>
           <span>Reset:</span>
           <span className={styles.keyCombination}>
-            <kbd>Alt/Option</kbd>
+            <kbd>Alt</kbd>
             <span>+</span>
             <kbd>Shift</kbd>
             <span>+</span>
@@ -70,7 +70,7 @@ const KeyboardInstructions = memo(() => (
         <li>
           <span>Save:</span>
           <span className={styles.keyCombination}>
-            <kbd>Alt/Option</kbd>
+            <kbd>Alt</kbd>
             <span>+</span>
             <kbd>Shift</kbd>
             <span>+</span>
@@ -81,7 +81,7 @@ const KeyboardInstructions = memo(() => (
         <li>
           <span>Load:</span>
           <span className={styles.keyCombination}>
-            <kbd>Alt/Option</kbd>
+            <kbd>Alt</kbd>
             <span>+</span>
             <kbd>Shift</kbd>
             <span>+</span>
