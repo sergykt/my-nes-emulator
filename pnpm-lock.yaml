@@ -12,7 +12,7 @@ overrides:
 
 patchedDependencies:
   jsnes@3.1.0:
-    hash: 80d8d0fa8a37d958f29799570d1e5df0ff41709aef303f7557558e2c19f0d007
+    hash: fef080455917cfdefa970bdc03e05e805d011b0ea4e55fe8110885bf000405ea
     path: patches/jsnes@3.1.0.patch
 
 importers:
@@ -27,7 +27,7 @@ importers:
         version: 11.2.14
       jsnes:
         specifier: ^3.1.0
-        version: 3.1.0(patch_hash=80d8d0fa8a37d958f29799570d1e5df0ff41709aef303f7557558e2c19f0d007)
+        version: 3.1.0(patch_hash=fef080455917cfdefa970bdc03e05e805d011b0ea4e55fe8110885bf000405ea)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -6472,7 +6472,7 @@ snapshots:
 
   jsesc@3.1.0: {}
 
-  jsnes@3.1.0(patch_hash=80d8d0fa8a37d958f29799570d1e5df0ff41709aef303f7557558e2c19f0d007): {}
+  jsnes@3.1.0(patch_hash=fef080455917cfdefa970bdc03e05e805d011b0ea4e55fe8110885bf000405ea): {}
 
   json-buffer@3.0.1: {}
 

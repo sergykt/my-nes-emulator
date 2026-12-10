@@ -144,3 +144,32 @@ index 3068aa41f7329444c1f517f19bbd16859e5eb7f2..de3f86a2258230cbb24b4997ddab47f7
    }
  }
  
+diff --git a/src/ppu/index.js b/src/ppu/index.js
+index b23f34ade2e898d5cf49f99833f89714b3874846..59a24c69ab4b6eb33efd25b731a88c63c3b4a8fa 100644
+--- a/src/ppu/index.js
++++ b/src/ppu/index.js
+@@ -271,1 +271,7 @@ class PPU {
++    const oldB = this._nametableBAddress(this.currentMirroring);
++    const newB = this._nametableBAddress(mirroring);
++    if (oldB !== null && newB !== null && oldB !== newB) {
++      this.vramMem.copyWithin(newB, oldB, oldB + 0x400);
++    }
++
+     this.currentMirroring = mirroring;
+@@ -327,3 +333,16 @@ class PPU {
++  _nametableBAddress(mirroring) {
++    if (mirroring === this.nes.rom.HORIZONTAL_MIRRORING) {
++      return 0x2800;
++    }
++    if (
++      mirroring === this.nes.rom.VERTICAL_MIRRORING ||
++      mirroring === this.nes.rom.SINGLESCREEN_MIRRORING2
++    ) {
++      return 0x2400;
++    }
++    return null;
++  }
++
+   // Define a mirrored area in the address lookup table.
+   // Assumes the regions don't overlap.
+   // The 'to' region is the region that is physically in memory.
