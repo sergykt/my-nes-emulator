@@ -23,6 +23,7 @@ interface EmulatorActions {
   toggleVolume: () => void;
   fetchRom: (romPath: string) => Promise<void>;
   initNES: (options: NesOptions) => void;
+  setAlertType: (alertType: AlertType | null) => void;
 }
 
 const useEmulatorStore = create<EmulatorState & EmulatorActions>()(
@@ -60,6 +61,7 @@ const useEmulatorStore = create<EmulatorState & EmulatorActions>()(
         isMuted: !state.isMuted,
         alertType: state.isMuted ? ALERT_TYPE.UNMUTE : ALERT_TYPE.MUTE,
       })),
+    setAlertType: (alertType: AlertType | null) => set({ alertType }),
   }))
 );
 

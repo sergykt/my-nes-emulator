@@ -7,17 +7,25 @@
 }
 
 .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.alert {
   z-index: 2000;
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: 30px;
-  height: 30px;
-  fill: white;
+  width: 32px;
+  height: 32px;
   padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
   border-radius: 50%;
   background-color: rgba(0, 0, 0, 0.7);
-  animation: fade 0.4s linear forwards;
+  transform: translate(-50%, -50%);
   pointer-events: none;
+  animation: fade 0.4s linear forwards;
 }

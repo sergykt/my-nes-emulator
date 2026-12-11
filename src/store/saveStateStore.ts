@@ -2,6 +2,7 @@ import { type EmulatorData } from 'jsnes';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { getSaveStateFromDB, saveStateToDB } from '@/utils';
+import useEmulatorStore from './emulatorStore';
 
 interface SaveState {
   activeGameId: string | null;
@@ -40,8 +41,10 @@ const useSaveStateStore = create<SaveState & SaveStateActions>()(
 
       saveState: async (gameId, state) => {
         checkRevision += 1;
+        useEmulatorStore.getState().setAlertType(null);
         await saveStateToDB(gameId, state);
         set({ activeGameId: gameId, hasSaveState: true });
+        useEmulatorStore.getState().setAlertType('save');
       },
 
       loadSaveState: (gameId) => getSaveStateFromDB(gameId),

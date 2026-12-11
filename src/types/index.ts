@@ -45,6 +45,7 @@ export const ALERT_TYPE = {
   UNMUTE: 'unmute',
   START: 'start',
   PAUSE: 'pause',
+  SAVE: 'save',
 } as const;
 
 export type AlertType = (typeof ALERT_TYPE)[keyof typeof ALERT_TYPE];
